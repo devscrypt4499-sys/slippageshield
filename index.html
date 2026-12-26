@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html translate="no" lang="en"><head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Slippage:Checker - Free live liquidity checker for Uniswap V3 pools on Base. Estimate price impact before you trade.">
+
+<title>Slippage:Checker - Free Pre-Trade Slippage Check on Base</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20width=%2232%22%20height=%2232%22%3E%3Ctext%20y=%2224%22%20font-size=%2222%22%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:800px;margin:40px auto;padding:20px;line-height:1.6;background:#121214;color:#e1e1e6}
+a{color:#4fc3f7;text-decoration:none}a:hover{text-decoration:underline}
+.badge-dev{background:#ffcc00;color:#000;padding:8px 12px;font-weight:bold;border-radius:4px;display:inline-block;margin-bottom:20px;text-align:center;width:100%;box-sizing:border-box}
+.header{text-align:center;margin-bottom:40px}.header h1{color:#fff;margin-bottom:10px;font-size:2.5em}
+.nav-links{display:flex;justify-content:center;gap:20px;margin-bottom:20px;font-weight:bold;flex-wrap:wrap}
+.card{background:#1e1e24;padding:25px;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.3);margin-bottom:30px;border:1px solid #2e2e38;scroll-margin-top:20px}
+.card h2{color:#fff;margin-top:0}
+input,button{width:100%;padding:12px;margin:10px 0;box-sizing:border-box;border-radius:4px;border:1px solid #3e3e4a;background:#121214;color:#fff;font-size:1rem}
+button{background:#007bff;border:none;font-weight:bold;cursor:pointer;transition:.2s}button:hover{background:#0056b3}button:disabled{opacity:.6;cursor:wait}
+.academy-item{display:flex;align-items:flex-start;background:#1e1e24;padding:15px;border-radius:6px;margin-bottom:15px;border-left:4px solid #007bff;cursor:pointer;transition:background .2s}
+.academy-item:hover{background:#25252e}
+.time-badge{background:#2a2a35;color:#007bff;padding:3px 8px;border-radius:4px;font-weight:bold;margin-right:15px;font-size:.9em;min-width:45px;text-align:center}
+.comparison-table{width:100%;border-collapse:collapse;margin:30px 0;background:#1e1e24;border-radius:8px;overflow:hidden}
+.comparison-table th,.comparison-table td{padding:12px 15px;text-align:left;border-bottom:1px solid #2e2e38}
+.comparison-table th{background:#2a2a35;color:#fff}
+.disclaimer-box{font-size:.85em;color:#a9a9b3;background:#251c1c;padding:20px;border-radius:6px;border-left:4px solid #ff4444;margin-top:40px;line-height:1.5}
+.telegram-btn{display:inline-block;background:#0088cc;color:#fff;padding:15px 30px;font-weight:bold;border-radius:5px;text-align:center;width:100%;box-sizing:border-box;font-size:1.1em;margin-top:20px}
+.telegram-btn:hover{background:#006699;text-decoration:none}
+.footer{text-align:center;margin-top:40px;font-size:.85em;color:#777;border-top:1px solid #2e2e38;padding-top:20px}
+.footer-links{margin-top:10px;display:flex;justify-content:center;gap:15px}.footer-links a{color:#777}
+.result-box{margin-top:20px;padding:15px;border-radius:6px;background:#121214;border:1px dashed #3e3e4a;display:none}
+.result-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:.95em}
+.result-row strong{color:#fff;text-align:right}
+.result-note{font-size:.8em;color:#8a8a96;margin:0 0 8px}
+.text-success{color:#00ff66!important}.text-warning{color:#ffaa00!important}.text-danger{color:#ff4444!important}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:1000;justify-content:center;align-items:center}
+.modal-content{background:#1e1e24;padding:30px;border-radius:8px;max-width:500px;width:90%;text-align:center;border:1px solid #3e3e4a}
+.video-placeholder{background:#000;height:200px;margin:20px 0;border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#777;border:1px solid #222}
+.play-icon{font-size:3rem;color:#007bff;margin-bottom:10px}
+.tut{background:#25252e;border-radius:6px;margin-bottom:12px;border-left:4px solid #007bff}
+.tut summary{cursor:pointer;padding:14px 16px;list-style:none}
+.tut summary .sub{display:block;color:#a9a9b3;font-size:.9em;margin-top:4px}
+.tut-body{padding:4px 18px 16px;border-top:1px solid #2e2e38}
+.tut-body h4{color:#4fc3f7;margin:16px 0 4px}
+.tut-body p{margin:3px 0;font-size:.95em;color:#d0d0d8}
+</style></head>
+
+<body>
+
+<div class="header">
+<h1>Slippage:Checker</h1><span style="color: white;"><font size="+3">site in Beta v2.0</font></span>
+<div class="nav-links"><a href="#checker">Live Checker</a> | <a href="#academy">Tutorials</a> | <a href="#why-free">Why Free?</a> | <a href="#community">Join Free Chat</a></div>
+<p style="color: rgb(0, 255, 102); font-weight: bold;">100% Free Community Project - No Wallet Fees</p>
+<p>Check estimated price impact on Uniswap V3 pools on Base before you
+swap. Quotes come straight from the on-chain QuoterV2 contract, and see
+the risk of your trade size.</p>
+</div>
+
+<div class="card" id="checker">
+<h2>🛡️ Live Liquidity Checker</h2>
+<p style="color: rgb(169, 169, 179); font-size: 0.9em;">Analyze liquidity, swap output and estimated slippage on <strong>Base Mainnet</strong> (USDC and WETH routes on Uniswap V3).</p>
+<form id="checker-form">
+<label for="token-address" style="font-size: 0.9em; font-weight: bold;">Token Address (Base Mainnet Only):</label>
+<input id="token-address" value="0x532f27101965dd16442E59d40670FaF5eBB142E4" placeholder="0x..." required="" type="text">
+<label for="simulate-amount" style="font-size: 0.9em; font-weight: bold;">Trade size in USD (paid in USDC):</label>
+<input id="simulate-amount" value="1000" min="1" required="" type="number">
+<button type="submit" id="btn-run-check">Run Free On-Chain Pre-Trade Check</button>
+</form>
+<p style="font-size: 0.9em; color: rgb(170, 170, 170); margin-top: 10px;">Active RPC provider: <span id="rpc-status" style="color: rgb(255, 170, 0); font-style: italic;">Waiting for input</span></p>
+<div id="results-panel" class="result-box">
+<h3 style="margin-top: 0pt; color: rgb(255, 255, 255);">Simulation Analysis</h3>
+<div class="result-row"><span>Token:</span><strong id="res-token-name">-</strong></div>
+<div class="result-row"><span>Pool price (DexScreener):</span><strong id="res-dex-price">-</strong></div>
+<div class="result-row"><span>Liquidity:</span><strong id="res-liquidity">-</strong></div>
+<div class="result-row"><span>Simulated output (Uniswap V3):</span><strong id="res-simulated-output">-</strong></div>
+<div class="result-row"><span>Price impact (on-chain):</span><strong id="res-slippage-percent">-</strong></div>
+<div class="result-row"><span>Pool fee (route):</span><strong id="res-fee">-</strong></div>
+<div class="result-row"><span>Total estimated cost (impact + fee):</span><strong id="res-total">-</strong></div>
+<p class="result-note" id="res-ref-note"></p>
+<div class="result-row"><span>Model estimate (from liquidity):</span><strong id="res-model">-</strong></div>
+<div class="result-row"><span>Trade flow:</span><strong id="res-flow">-</strong></div>
+<div class="result-row" style="display: block;"><span>Top pools:</span><div id="res-pools" class="result-note" style="margin-top: 6px;"></div></div>
+<div class="result-row"><span>Verdict:</span><strong id="res-verdict">-</strong></div>
+</div>
+</div>
+
+<div class="card" id="academy">
+<h2>Trader Tutorials</h2>
+<p>Short written guides for Web3 traders, DEX users and bot builders. Tap a topic to open it.</p>
+<details class="tut"><summary><strong>1. Analyze a Live Quote</strong><span class="sub">Understand active liquidity ranges before confirming your buy orders.</span></summary>
+</details><div class="tut-body">
+<h4>What a live quote is</h4>
+<p>A live quote is the amount of tokens a pool would give you for your money right now.</p>
+<p>It is not a price chart. It is the result of running your exact trade against the pool.</p>
+<p>Slippage:Checker asks the Uniswap V3 QuoterV2 contract on Base for that result.</p>
+<p>The call is a simulation. Nothing is sent, signed or paid.</p>
+<p>The answer is only valid for the block it was read from.</p>
+<p>A few seconds later, other trades can change it.</p>
+<h4>The fields in the Checker</h4>
+<p>Pool price (DexScreener) is the market price from an indexer. It can lag.</p>
+<p>Simulated output is how many tokens your USDC would buy through the best route found.</p>
+<p>Route shows the path, for example USDC &gt; WETH &gt; TOKEN, with the fee of each hop.</p>
+<p>Price impact is how much your own trade moves the price against you.</p>
+<p>Pool fee is the fee tier of every pool on the route, added together.</p>
+<p>Total estimated cost is impact plus fee, shown in percent and in dollars.</p>
+<p>Model estimate is a rough calculation from the pool's liquidity, as a cross-check.</p>
+<p>Trade flow counts buys and sells over 24 hours across all pools.</p>
+<h4>Step 1: sanity-check the output</h4>
+<p>Multiply the simulated output by the market price.</p>
+<p>The result should land close to your trade size, a little lower.</p>
+<p>A gap of about 0.1% to 1% is normal when fees and impact are small.</p>
+<p>A gap of many times your trade size means the quote is on a stray or mispriced pool.</p>
+<p>The Checker flags a route when its price is far from the market price.</p>
+<p>If it says Not reliable, do not use that percentage.</p>
+<h4>Step 2: read the route</h4>
+<p>A direct USDC route has one fee. A route through WETH has two fees.</p>
+<p>Two hops usually means more total fee, but sometimes a deeper market.</p>
+<p>The Checker picks the route with the highest output among those it tests.</p>
+<p>It tests direct USDC pools and USDC to WETH to token paths on Uniswap V3.</p>
+<p>It does not quote Aerodrome or Uniswap V4. Those pools appear in the list only.</p>
+<h4>Step 3: read the pool list</h4>
+<p>Look at liquidity first. It is the size of the pool in dollars.</p>
+<p>Then look at 24h volume. A pool with liquidity but no volume can be stale.</p>
+<p>Check which exchange holds the biggest pool.</p>
+<p>If the biggest pool is not on Uniswap V3, the quote covers only part of the market.</p>
+<h4>Step 4: compare the two estimates</h4>
+<p>On-chain price impact comes from the real contract and route.</p>
+<p>The model estimate comes from top pool liquidity and a simple formula.</p>
+<p>If both are small, the trade is small for that liquidity.</p>
+<p>If they differ a lot, the pool structure is unusual. Investigate before trusting either.</p>
+<h4>Step 5: check the flow</h4>
+<p>Many sells compared with buys can mean people are exiting.</p>
+<p>It does not prove anything alone, but it adds context.</p>
+<h4>Thinking in dollars</h4>
+<p>Always read the cost in dollars, not only in percent.</p>
+<p>0.7% on 4,000 USD is about 28 USD.</p>
+<p>Add network gas on top. On Base it is usually small, but it is not zero.</p>
+<h4>What the quote does not tell you</h4>
+<p>It does not tell you if the token can be sold.</p>
+<p>It does not detect taxes, blacklists or honeypot code.</p>
+<p>It does not include MEV or sandwich attacks.</p>
+<p>It does not know what happens after the quote block.</p>
+<h4>For bots and scripts</h4>
+<p>Quote at the size you will actually trade, not a round test size.</p>
+<p>Re-quote right before sending the transaction.</p>
+<p>Set a minimum output so the swap fails if the price moves too far.</p>
+<p>Keep RPC calls few. Public endpoints have rate limits.</p>
+<p>Log the block number with each quote for later review.</p>
+<p>This tutorial is educational. It is not investment advice.</p>
+<p>The decision and the risk are always yours.</p>
+</div>
+<details class="tut"><summary><strong>2. Slippage: $1k vs $100k</strong><span class="sub">Understand why identical pools lose more value as trade size grows.</span></summary>
+</details><div class="tut-body">
+<h4>Price impact versus slippage</h4>
+<p>These two words are often mixed up, and the difference matters.</p>
+<p>Price impact is the move your own trade causes in the pool. It
+depends on trade size and pool liquidity. It is already inside the
+quote.</p>
+<p>Slippage is the extra change between the quote and the moment your swap lands. It comes from other trades and price moves.</p>
+<p>Slippage tolerance is the limit you set. If the output falls below it, the swap fails.</p>
+<p>Tolerance does not remove price impact. It only decides when the swap is rejected.</p>
+<p>Slippage:Checker measures price impact and pool fee. It cannot know future slippage.</p>
+<h4>Why bigger trades cost more per dollar</h4>
+<p>A pool prices tokens by the balance between the two sides.</p>
+<p>Buying tokens removes them from the pool and adds your USDC.</p>
+<p>The more you remove, the worse the next token's price becomes.</p>
+<p>So the cost per dollar grows as the trade grows. It is not a straight line.</p>
+<h4>A simple model</h4>
+<p>Take a pool with 1,000,000 USD of liquidity, split 500,000 on each side.</p>
+<p>Use the constant-product rule as an approximation.</p>
+<p>The average price impact is about trade size divided by the USDC side plus the trade.</p>
+<p>This is a rough model. Uniswap V3 concentrates liquidity, so real numbers differ.</p>
+<h4>Example: 1,000 USD</h4>
+<p>1,000 divided by 501,000 is about 0.2%.</p>
+<p>On the 1,000 USD trade, that is about 2 dollars lost to impact.</p>
+<p>The fee comes on top of that.</p>
+<h4>Example: 10,000 USD</h4>
+<p>10,000 divided by 510,000 is about 2.0%.</p>
+<p>On the 10,000 USD trade, that is about 200 dollars lost to impact.</p>
+<p>Ten times the size gave ten times the percent in this range.</p>
+<h4>Example: 100,000 USD</h4>
+<p>100,000 divided by 600,000 is about 16.7%.</p>
+<p>On the 100,000 USD trade, about 16,700 dollars are lost to impact.</p>
+<p>One hundred times the size gave about 80 times the percent. The curve bends up.</p>
+<h4>What to take from it</h4>
+<p>Impact per dollar rises fast once the trade is a real share of the pool.</p>
+<p>A trade of 0.2% of the pool is quiet. A trade of 20% of the pool moves the market.</p>
+<p>This is why identical pools lose more value as the trade grows.</p>
+<h4>Real pools are different</h4>
+<p>Uniswap V3 liquidity sits in price ranges, not across all prices.</p>
+<p>Inside the active range, impact can be lower than the simple model.</p>
+<p>When a trade leaves the range, liquidity can drop and impact can jump.</p>
+<p>So always read the on-chain number, not only the model.</p>
+<h4>Fees add to the cost</h4>
+<p>Total cost is impact plus the pool fee.</p>
+<p>On a route with two pools you pay two fees.</p>
+<p>A 0.3% pool and another 0.3% pool cost 0.6% in fees alone.</p>
+<h4>Splitting an order</h4>
+<p>Splitting can reduce impact because the pool recovers between trades.</p>
+<p>Arbitrage trades bring the pool price back toward the market.</p>
+<p>But each part pays a fee and gas, and the market can move meanwhile.</p>
+<p>Run the Checker at each piece size to compare.</p>
+<h4>Using the Checker for this</h4>
+<p>Run it at 1,000 USD, then at 10,000, then at 100,000.</p>
+<p>Write down the total cost for each.</p>
+<p>Look at where the percent starts to jump.</p>
+<p>That point shows the size where the pool starts to struggle.</p>
+<h4>Limits</h4>
+<p>The Checker covers Uniswap V3 routes on Base only.</p>
+<p>Other pools may offer better or worse prices.</p>
+<p>Quotes change every block.</p>
+<p>This tutorial is educational. It is not investment advice.</p>
+<p>The decision and the risk are always yours.</p>
+</div>
+<details class="tut"><summary><strong>3. Understand Pool Fee Tiers</strong><span class="sub">Learn what the 0.05%, 0.3% and 1% fee tiers mean for your trade.</span></summary>
+</details><div class="tut-body">
+<h4>What a fee tier is</h4>
+<p>Every Uniswap V3 pool has one fee tier chosen when the pool is created.</p>
+<p>The available tiers are 0.01%, 0.05%, 0.3% and 1%.</p>
+<p>The fee is taken from the input of every swap through that pool.</p>
+<p>Most of it goes to the liquidity providers. A small part can go to the protocol.</p>
+<p>The same token pair can have several pools, each with a different fee.</p>
+<h4>Why the fee matters to you</h4>
+<p>The fee is part of your cost, together with price impact.</p>
+<p>Slippage:Checker shows both and adds them in the total estimated cost.</p>
+<p>A cheap fee does not mean a cheap trade if the pool is thin.</p>
+<p>A pricey fee does not mean an expensive trade if the pool is deep.</p>
+<h4>The 0.05% tier</h4>
+<p>This tier is common for pairs that move together or are very liquid.</p>
+<p>Examples are stable pairs and large pairs such as USDC and WETH.</p>
+<p>Low fee attracts high volume, so these pools are often the deepest.</p>
+<p>On a trade of 1,000 USD the fee is about 0.50 dollars.</p>
+<h4>The 0.3% tier</h4>
+<p>This is the standard tier for many token pairs.</p>
+<p>On a trade of 1,000 USD the fee is about 3 dollars.</p>
+<p>Many mid-size tokens have their main pool here.</p>
+<h4>The 1% tier</h4>
+<p>This tier is used for risky or volatile pairs.</p>
+<p>Liquidity providers ask a higher fee for the higher risk.</p>
+<p>On a trade of 1,000 USD the fee is about 10 dollars.</p>
+<p>Many new or small tokens have their only pool here.</p>
+<h4>Two hops, two fees</h4>
+<p>Some routes go USDC to WETH, then WETH to the token.</p>
+<p>You pay the fee of each pool.</p>
+<p>A route of 0.05% plus 0.3% costs 0.35% in fees.</p>
+<p>A route of 0.3% plus 0.3% costs 0.6% in fees.</p>
+<p>The Checker shows the route label so you can see this.</p>
+<h4>Why a route can look odd</h4>
+<p>The Checker chooses the route with the highest output.</p>
+<p>A route with a higher fee can win if its pools are at a better price at that block.</p>
+<p>Pool prices can differ by small amounts for a short time.</p>
+<p>Run the Checker again to see if the same route appears.</p>
+<h4>Fee tier and tick spacing</h4>
+<p>Each tier has a tick spacing: 1, 10, 60 and 200 for the four tiers.</p>
+<p>A wider spacing means liquidity ranges are placed on a coarser grid.</p>
+<p>This does not change what you pay, but it shapes how liquidity is laid out.</p>
+<h4>Reading the Checker's fee line</h4>
+<p>Pool fee (route) shows the sum of fees on the route.</p>
+<p>Total estimated cost shows impact plus that fee.</p>
+<p>Compare the two numbers to see which part dominates.</p>
+<p>If the fee dominates, a cheaper route might help.</p>
+<p>If impact dominates, the pool is small for your size.</p>
+<h4>Comparing pools of the same pair</h4>
+<p>Check liquidity and volume in the pool list for each pool.</p>
+<p>A cheap tier with little liquidity can cost more than a pricier tier with more.</p>
+<p>The Checker tests several tiers automatically and shows the best output it found.</p>
+<h4>For bots and scripts</h4>
+<p>Query each tier and pick the best quote at your size.</p>
+<p>Do not assume the lowest fee is the best.</p>
+<p>Re-check often, because the best tier can change.</p>
+<h4>Limits</h4>
+<p>The Checker tests Uniswap V3 pools on Base only.</p>
+<p>Aerodrome and Uniswap V4 use their own fee models and are not quoted.</p>
+<p>This tutorial is educational. It is not investment advice.</p>
+<p>The decision and the risk are always yours.</p>
+</div>
+<details class="tut"><summary><strong>4. When NOT to Trade (Hard Rules)</strong><span class="sub">Safety rules to avoid bad pools and fake liquidity ranges.</span></summary>
+</details><div class="tut-body">
+<h4>Why this list exists</h4>
+<p>These are warning signs seen in the Checker's data. They are not predictions.</p>
+<p>A tool that shows a low number can still miss real risks.</p>
+<p>Use this list as a pause button, not as an instruction.</p>
+<h4>Sign 1: the Checker says Not reliable</h4>
+<p>This means the route's price is far from the market price.</p>
+<p>The percentage shown for that route cannot be trusted.</p>
+<p>Do not use that number for decisions.</p>
+<h4>Sign 2: no pool found</h4>
+<p>If no Uniswap V3 route exists, the Checker has nothing to quote.</p>
+<p>The token may trade only on other exchanges.</p>
+<p>Check where the liquidity really is before doing anything.</p>
+<h4>Sign 3: your trade is a big share of the pool</h4>
+<p>Compare your trade size with the pool liquidity.</p>
+<p>A trade that is several percent of the pool can move the price a lot.</p>
+<p>A large share of the pool also means a hard exit later.</p>
+<h4>Sign 4: high total cost</h4>
+<p>Read the total estimated cost in dollars.</p>
+<p>Compare it with what you expect to gain from the trade.</p>
+<p>If the cost eats most of the expected gain, the trade may not make sense.</p>
+<h4>Sign 5: fake or stale liquidity</h4>
+<p>A pool with liquidity but almost no volume can hold stale prices.</p>
+<p>A pool created minutes ago can be tiny or controlled by one wallet.</p>
+<p>Look at volume and the number of trades, not just liquidity.</p>
+<h4>Sign 6: lopsided flow</h4>
+<p>Many more sells than buys can mean holders are leaving.</p>
+<p>It adds context. It does not prove a problem alone.</p>
+<h4>Sign 7: the biggest pool is not quoted</h4>
+<p>If the largest pool is on Aerodrome or Uniswap V4, the Checker's number covers only part of the market.</p>
+<p>The real best price may be elsewhere.</p>
+<h4>What the Checker does not analyze</h4>
+<p>It does not detect honeypots, where you can buy but not sell.</p>
+<p>It does not read buy or sell taxes.</p>
+<p>It does not check blacklists, pause switches or owner powers.</p>
+<p>It does not check locked liquidity or who holds the supply.</p>
+<p>A low slippage result says nothing about these.</p>
+<h4>Other hard stops</h4>
+<p>You cannot confirm the token address from a trusted source.</p>
+<p>Anyone is pushing you to hurry, with a countdown or a private message.</p>
+<p>You are asked to approve unlimited token spending to an unknown contract.</p>
+<p>The site or link came from a direct message you did not ask for.</p>
+<h4>Before you confirm any trade</h4>
+<p>Re-run the quote at your real size.</p>
+<p>Set a minimum output so the swap fails if the price moves too far.</p>
+<p>Use a size you can afford to lose.</p>
+<p>Remember that a quote is a snapshot of one block.</p>
+<h4>MEV and front-running</h4>
+<p>Public transactions can be seen before they land.</p>
+<p>Bots can trade around yours and make the price worse for you.</p>
+<p>This risk is real on thin pools and large trades.</p>
+<p>The Checker does not measure it.</p>
+<h4>For bots and scripts</h4>
+<p>Add checks for route mismatch, size share and minimum output.</p>
+<p>Stop automatically when a check fails.</p>
+<p>Log every decision with the block number.</p>
+<h4>Final note</h4>
+<p>This tutorial is educational. It is not investment advice.</p>
+<p>The decision and the risk are always yours.</p>
+</div>
+</div>
+<div class="card" id="why-free">
+<h2>Why Is It Free?</h2>
+<p>Slippage:Checker is free while we validate it with traders.</p>
+<table class="comparison-table">
+<thead><tr><th>Features</th><th style="color: rgb(0, 255, 102);">Status</th></tr></thead>
+<tbody>
+<tr><td>Price impact via Uniswap V3 (direct USDC routes and USDC to WETH)</td><td>Included</td></tr>
+<tr><td>Pool list with liquidity, volume and buy/sell flow (DexScreener)</td><td>Included</td></tr>
+<tr><td>Quote source</td><td>On-chain QuoterV2 contract</td></tr>
+<tr><td>Telegram group and live chat</td><td>Included</td></tr>
+<tr><td>Slippage tutorials</td><td>Included</td></tr>
+</tbody></table>
+</div>
+<div class="card" style="text-align: center;" id="community">
+<h2>Free Community</h2>
+<p>Join our Telegram group - <strong>$0 during beta</strong></p>
+<p>Discuss slippage, share findings and send feedback to other traders.</p>
+<a href="https://t.me/SlippageShield" target="_blank" rel="noopener" class="telegram-btn">Join Telegram Community</a>
+</div>
+
+<div class="disclaimer-box"><strong>⚠️ Disclaimer:</strong> Use at your
+own risk. This project is in public beta. You are solely responsible
+for your decisions. This is not investment advice. Results are
+estimates based on Uniswap V3 QuoterV2 quotes and DexScreener data, and
+may differ from real execution because of gas, congestion, routing and
+price changes between quote and trade. Total estimated cost = price
+impact + pool fee. Price impact is measured against a smaller reference
+trade in the same pool (up to $1,000), so in very thin pools the real
+impact can be higher. Low slippage does NOT mean a token is safe:
+honeypots, taxes and locked liquidity are not analyzed. On-chain quotes
+cover Uniswap V3 on Base only (direct USDC and USDC to WETH routes).
+Aerodrome and Uniswap V4 liquidity is shown from DexScreener but not
+quoted, and the model estimate is a rough constant-product
+approximation. When the quoted route disagrees with the market price,
+the tool flags it instead of showing a percentage.</div>
+
+<div class="footer">
+<p>Data: Base public RPC, DexScreener and Uniswap V3 QuoterV2 (<code>0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a</code>)</p>
+<div class="footer-links">
+<a href="javascript:void(0)" onclick="alert('Terms of Service: This app provides purely informational simulations on decentralized liquidity networks. Users assume all execution risks.')">Terms of Service</a> |
+<a href="javascript:void(0)" onclick="alert('Privacy Policy: No storage of personal keys. Third-party services such as Tawk.to, DexScreener and the RPC providers may process network metadata and user IP addresses.')">Privacy Policy</a>
+</div>
+</div>
+
+<script>
+
+const RPC_URLS = ["https://base-rpc.publicnode.com", "https://mainnet.base.org"];
+const QUOTER_V2_ADDRESS = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a";
+const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const WETH = "0x4200000000000000000000000000000000000006";
+const REF_USD = 1000;
+const MISMATCH_LIMIT = 8;
+const quoterAbi = [
+  "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)",
+  "function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut,uint160[] sqrtPriceX96AfterList,uint32[] initializedTicksCrossedList,uint256 gasEstimate)"
+];
+var $ = (id) => document.getElementById(id);
+
+async function getProvider(statusEl) {
+  for (const url of RPC_URLS) {
+    try {
+      const p = new ethers.providers.StaticJsonRpcProvider(url, 8453);
+      await p.getBlockNumber();
+      statusEl.innerText = new URL(url).hostname;
+      return p;
+    } catch (e) {}
+  }
+  throw new Error("All RPC providers failed. Try again in a few seconds.");
+}
+
+function buildRoutes(token) {
+  const routes = [];
+  [500, 3000, 10000].forEach(f => routes.push({ feePct: f / 10000, label: "USDC > TOKEN (" + f / 10000 + "%)", types: ["address","uint24","address"], vals: [USDC, f, token] }));
+  [500, 3000].forEach(f1 => [500, 3000, 10000].forEach(f2 => routes.push({
+    feePct: (f1 + f2) / 10000,
+    label: "USDC > WETH > TOKEN (" + f1 / 10000 + "% + " + f2 / 10000 + "%)",
+    types: ["address","uint24","address","uint24","address"], vals: [USDC, f1, WETH, f2, token] })));
+  return routes;
+}
+
+async function quoteRoute(quoter, route, usd) {
+  try {
+    const path = ethers.utils.solidityPack(route.types, route.vals);
+    const r = await quoter.callStatic.quoteExactInput(path, ethers.utils.parseUnits(String(usd), 6));
+    return r.amountOut;
+  } catch (e) { return null; }
+}
+
+async function bestRoute(quoter, token, usd) {
+  const routes = buildRoutes(token);
+  const outs = await Promise.all(routes.map(r => quoteRoute(quoter, r, usd)));
+  let best = null;
+  routes.forEach((r, i) => { if (outs[i] && (!best || outs[i].gt(best.out))) best = { route: r, out: outs[i] }; });
+  return best;
+}
+
+function fmtUsd(n) { return n ? "$" + Math.round(n).toLocaleString("en-US") : "N/A"; }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+$('checker-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const token = $('token-address').value.trim();
+  const usd = parseFloat($('simulate-amount').value);
+  const rpcStatus = $('rpc-status');
+  const btn = $('btn-run-check');
+  if (!ethers.utils.isAddress(token)) { alert('Please enter a valid EVM contract address.'); return; }
+  if (!(usd > 0)) { alert('Enter an amount greater than zero.'); return; }
+
+  btn.disabled = true;
+  $('results-panel').style.display = 'block';
+  ['res-token-name','res-dex-price','res-liquidity','res-simulated-output','res-slippage-percent','res-fee','res-total','res-model','res-flow','res-pools'].forEach(id => $(id).innerText = "...");
+  $('res-ref-note').innerText = "";
+  $('res-verdict').innerText = "Analyzing...";
+  $('res-verdict').className = "";
+  rpcStatus.innerText = "Querying...";
+
+  try {
+    const dex = await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + token)).json();
+    const pairs = (dex.pairs || []).filter(p => p.chainId === 'base')
+      .sort((a, b) => ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0));
+    if (!pairs.length) throw new Error('No Base pool found on DexScreener for this token.');
+    const top = pairs[0];
+    const isBase = top.baseToken.address.toLowerCase() === token.toLowerCase();
+    const info = isBase ? top.baseToken : top.quoteToken;
+    const dexPrice = isBase && top.priceUsd ? parseFloat(top.priceUsd) : 0;
+    $('res-token-name').innerText = info.name + " (" + info.symbol + ")";
+    $('res-dex-price').innerText = dexPrice > 0 ? "$" + dexPrice.toLocaleString("en-US", {maximumSignificantDigits: 6}) : "N/A";
+    const totalLiq = pairs.reduce((s, p) => s + ((p.liquidity && p.liquidity.usd) || 0), 0);
+    $('res-liquidity').innerText = fmtUsd(top.liquidity && top.liquidity.usd) + " (top pool) / " + fmtUsd(totalLiq) + " (all pools)";
+
+    $('res-pools').innerHTML = pairs.slice(0, 4).map(p => {
+      const tag = cap(p.dexId) + (p.labels ? " " + p.labels.join(" ") : "") + " " + p.baseToken.symbol + "/" + p.quoteToken.symbol + " (..." + (p.pairAddress || "").slice(-4) + ")";
+      return tag + ": " + fmtUsd(p.liquidity && p.liquidity.usd) + " liq, 24h vol " + fmtUsd(p.volume && p.volume.h24);
+    }).join("<br>");
+
+    const t = top.txns && top.txns.h24;
+    const allBuys = pairs.reduce((s, p) => s + ((p.txns && p.txns.h24 && p.txns.h24.buys) || 0), 0);
+    const allSells = pairs.reduce((s, p) => s + ((p.txns && p.txns.h24 && p.txns.h24.sells) || 0), 0);
+    $('res-flow').innerText = allBuys + " buys / " + allSells + " sells (24h, all pools)";
+
+    const topLiq = (top.liquidity && top.liquidity.usd) || 0;
+    const modelImpact = topLiq > 0 ? (usd / (topLiq / 2 + usd)) * 100 : null;
+    $('res-model').innerText = modelImpact === null ? "N/A" : "~" + modelImpact.toFixed(1) + "% (constant-product model on top pool)";
+
+    const provider = await getProvider(rpcStatus);
+    const quoter = new ethers.Contract(QUOTER_V2_ADDRESS, quoterAbi, provider);
+    let decimals = 18;
+    try { decimals = await new ethers.Contract(token, ["function decimals() view returns (uint8)"], provider).decimals(); } catch (_) {}
+
+    const big = await bestRoute(quoter, token, usd);
+    const refUsd = usd > REF_USD ? REF_USD : Math.max(10, Math.round(usd / 10));
+    const refOut = big ? await quoteRoute(quoter, big.route, refUsd) : null;
+
+    let verdict = "", cls = "text-warning";
+    if (!big || !refOut) {
+      $('res-simulated-output').innerText = "No quotable Uniswap V3 route (USDC or WETH)";
+      $('res-slippage-percent').innerText = "N/A";
+      $('res-fee').innerText = "N/A";
+      $('res-total').innerText = "N/A";
+      verdict = modelImpact === null ? "No route found" : "No on-chain quote. Model estimate only: ~" + modelImpact.toFixed(1) + "% impact";
+    } else {
+      const bigTokens = parseFloat(ethers.utils.formatUnits(big.out, decimals));
+      const refTokens = parseFloat(ethers.utils.formatUnits(refOut, decimals));
+      $('res-simulated-output').innerText = bigTokens.toLocaleString("en-US", {maximumFractionDigits: 4}) + " " + info.symbol + " via " + big.route.label;
+      const refPrice = refUsd / refTokens;
+      const dev = dexPrice > 0 ? Math.abs(refPrice / dexPrice - 1) * 100 : 0;
+      if (dexPrice > 0 && dev > MISMATCH_LIMIT) {
+        $('res-slippage-percent').innerText = "Not reliable";
+        $('res-fee').innerText = big.route.feePct + "%";
+        $('res-total').innerText = "Not reliable";
+        $('res-ref-note').innerText = "Quote route mismatch: this route prices the token " + dev.toFixed(0) + "% away from the DexScreener price, so it is probably a stray or thin pool. Use the pool list and model estimate below.";
+        verdict = "Route mismatch. Model estimate: ~" + (modelImpact === null ? "N/A" : modelImpact.toFixed(1) + "%");
+      } else {
+        const slip = Math.max(0, (1 - bigTokens / ((refTokens / refUsd) * usd)) * 100);
+        const fee = big.route.feePct;
+        const total = (1 - (1 - slip / 100) * (1 - fee / 100)) * 100;
+        $('res-slippage-percent').innerText = slip.toFixed(2) + "%";
+        $('res-fee').innerText = fee + "% (" + big.route.label + ")";
+        $('res-total').innerText = total.toFixed(2) + "% (about $" + Math.round(usd * total / 100).toLocaleString("en-US") + ")";
+        $('res-ref-note').innerText = "Price impact vs a $" + refUsd.toLocaleString("en-US") + " trade on the same route. Thin pools may already move on the reference trade, so real impact can be higher.";
+        const worst = Math.max(total, modelImpact === null ? 0 : modelImpact + fee);
+        if (worst <= 1) { verdict = "Low risk"; cls = "text-success"; }
+        else if (worst <= 3) { verdict = "Moderate risk"; }
+        else if (worst <= 10) { verdict = "High risk: split the order"; cls = "text-danger"; }
+        else { verdict = "Very high risk: size too large for this liquidity"; cls = "text-danger"; }
+      }
+    }
+    const sellHeavy = allSells > allBuys * 1.5 && allSells > 20;
+    $('res-verdict').innerText = verdict + (sellHeavy ? " | Sell-heavy flow" : "");
+    $('res-verdict').className = cls;
+  } catch (err) {
+    console.error(err);
+    $('res-verdict').innerText = "Error: " + err.message;
+    $('res-verdict').className = "text-danger";
+    rpcStatus.innerText = "Request failed";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+</script>
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/64bee43acc26a871b02af118/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+</body></html>
